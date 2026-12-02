@@ -1,0 +1,46 @@
+{
+  "name": "bitrix24-mcp-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Bitrix24 MCP Server for AI Agent Integration",
+  "main": "server.js",
+  "bin": {
+    "bitrix24-mcp": "./build/index.js"
+  },
+  "scripts": {
+    "prebuild": "node -e \"const fs = require('fs'); if (!fs.existsSync('build')) fs.mkdirSync('build', {recursive: true});\"",
+    "build": "tsc",
+    "build:unix": "tsc && chmod +x build/index.js",
+    "dev": "tsc --watch",
+    "start": "node server.js",
+    "test": "node test/integration.test.js",
+    "postinstall": "node -e \"try { require('child_process').execSync('npm run build', {stdio: 'inherit'}); } catch(e) { console.log('Build failed, but continuing...'); }\"",
+    "azure:start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "files": [
+    "build"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7",
+    "node-fetch": "^3.3.2",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/node-fetch": "^2.6.13"
+  },
+  "keywords": [
+    "mcp",
+    "bitrix24",
+    "crm",
+    "ai",
+    "automation"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
