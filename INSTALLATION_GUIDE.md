@@ -24,7 +24,7 @@ Follow the step-by-step instructions below.
 Before installing, ensure you have:
 
 - **Windows 10/11** (for batch file installation)
-- **Node.js 18+** - Download from [nodejs.org](https://nodejs.org/)
+- **Node.js 22+** - Download from [nodejs.org](https://nodejs.org/)
 - **Claude Desktop** - Download from [claude.ai](https://claude.ai/download)
 - **Bitrix24 Account** with webhook access
 - **Administrator privileges** (recommended for automatic installation)

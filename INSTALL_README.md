@@ -52,7 +52,7 @@ See: INSTALLATION_GUIDE.md
 ## 📋 What You Need
 
 - **Windows 10/11**
-- **Node.js 18+** ([Download here](https://nodejs.org/))
+- **Node.js 22+** ([Download here](https://nodejs.org/))
 - **Claude Desktop** ([Download here](https://claude.ai/download))
 - **Bitrix24 webhook URL** (see INSTALLATION_GUIDE.md for setup)
 
