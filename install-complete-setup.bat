@@ -43,7 +43,7 @@ if %errorLevel% neq 0 (
     echo [ERROR] Node.js is not installed or not in PATH
     echo.
     echo Please install Node.js from: https://nodejs.org/
-    echo Recommended version: 18.x or higher
+    echo Recommended version: 22.x or higher
     echo.
     echo After installing Node.js:
     echo 1. Restart your computer

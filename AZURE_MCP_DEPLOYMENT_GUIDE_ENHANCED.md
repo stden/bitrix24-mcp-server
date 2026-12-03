@@ -107,7 +107,7 @@ const server = createServer((req, res) => {
 2. Create Resource → Web App
 3. Configure:
    - **Name**: `bitrix24-mcp-server`
-   - **Runtime**: Node.js 18
+   - **Runtime**: Node.js 24 LTS
    - **Region**: East US (or closest to you)
    - **Pricing**: Basic B1 ($13/month)
 
@@ -128,7 +128,7 @@ az webapp create \
   --resource-group mcp-rg \
   --plan mcp-plan \
   --name bitrix24-mcp-server \
-  --runtime "NODE|18-lts"
+  --runtime "NODE|24-lts"
 ```
 
 #### 2.2 Deploy Code
@@ -145,11 +145,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '26'
     
     - name: Install and build
       run: |
@@ -157,7 +157,7 @@ jobs:
         npm run build
     
     - name: Deploy to Azure
-      uses: azure/webapps-deploy@v2
+      uses: azure/webapps-deploy@v3
       with:
         app-name: 'bitrix24-mcp-server'
         publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
@@ -393,7 +393,7 @@ For newer Claude Desktop versions that support HTTP:
    ```json
    {
      "engines": {
-       "node": ">=18.0.0"
+       "node": ">=22.0.0"
      },
      "scripts": {
        "build": "tsc",

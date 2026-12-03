@@ -18,7 +18,7 @@
     "azure:start": "node server.js"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=22.0.0",
     "npm": ">=8.0.0"
   },
   "files": [
@@ -31,7 +31,7 @@
     "typescript": "^7.0.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/node-fetch": "^2.6.13"
   },
   "keywords": [
