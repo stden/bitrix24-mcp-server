@@ -19,7 +19,7 @@ This guide will help you set up continuous deployment from GitHub to Azure App S
    - **Resource Group**: Create new or use existing (e.g., `bitrix24-rg`)
    - **Name**: `bitrix24-mcp-server` (must be globally unique)
    - **Publish**: Code
-   - **Runtime stack**: Node 18 LTS
+   - **Runtime stack**: Node 24 LTS
    - **Operating System**: Linux
    - **Region**: Choose closest to your users
    - **Pricing Plan**: B1 Basic (or higher for production)
@@ -39,7 +39,7 @@ az group create --name bitrix24-rg --location "East US"
 az appservice plan create --name bitrix24-plan --resource-group bitrix24-rg --sku B1 --is-linux
 
 # Create web app
-az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:18-lts"
+az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:24-lts"
 ```
 
 ## Step 2: Get Azure Publish Profile
@@ -135,7 +135,7 @@ If you need to change the Azure app name:
 
 The GitHub Actions workflow:
 - **Triggers**: Push to main branch, manual trigger
-- **Node Version**: 18.x
+- **Node Version**: 26.x
 - **Build Steps**: Install dependencies, build TypeScript, run tests
 - **Deployment**: Creates clean package, deploys to Azure
 - **Testing**: Verifies deployment with health check
