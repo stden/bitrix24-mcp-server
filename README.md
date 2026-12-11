@@ -86,7 +86,7 @@ A comprehensive Model Context Protocol (MCP) server for Bitrix24 CRM integration
 ## 🛠️ Installation
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 22+
 - npm or yarn
 - Bitrix24 webhook URL
 

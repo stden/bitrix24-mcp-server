@@ -22,7 +22,7 @@ This is the easiest method that avoids zip file issues entirely.
    az appservice plan create --name bitrix24-plan --resource-group bitrix24-rg --sku B1 --is-linux
    
    # Create web app with Node.js runtime
-   az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:18-lts"
+   az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:24-lts"
    ```
 
 2. **Configure Git Deployment**

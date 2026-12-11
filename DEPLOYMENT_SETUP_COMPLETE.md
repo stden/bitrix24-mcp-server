@@ -36,7 +36,7 @@ Choose one option:
 1. Go to [Azure Portal](https://portal.azure.com)
 2. Create a Web App with these settings:
    - Name: `bitrix24-mcp-server` (or choose your own unique name)
-   - Runtime: Node 18 LTS
+   - Runtime: Node 24 LTS
    - OS: Linux
    - Plan: B1 Basic or higher
 
@@ -45,7 +45,7 @@ Choose one option:
 az login
 az group create --name bitrix24-rg --location "East US"
 az appservice plan create --name bitrix24-plan --resource-group bitrix24-rg --sku B1 --is-linux
-az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:18-lts"
+az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix24-mcp-server --runtime "NODE:24-lts"
 ```
 
 ### Step 2: Configure GitHub Secret
