@@ -4,7 +4,11 @@ const https = require('https');
 const http = require('http');
 
 // Test configuration
-const BITRIX24_WEBHOOK_URL = 'https://sviluppofranchising.bitrix24.it/rest/906/huvok17bty3v0kj8/';
+const BITRIX24_WEBHOOK_URL = process.env.BITRIX24_WEBHOOK_URL;
+if (!BITRIX24_WEBHOOK_URL) {
+  console.error('Set BITRIX24_WEBHOOK_URL before running the live connection test.');
+  process.exit(1);
+}
 const AZURE_SERVER_URL = 'https://bitrix24-mcp-server.azurewebsites.net';
 
 console.log('🔍 Testing Bitrix24 MCP Server Authentication...\n');

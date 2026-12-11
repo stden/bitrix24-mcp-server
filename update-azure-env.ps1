@@ -6,12 +6,14 @@ Write-Host ""
 
 $resourceGroup = "bitrix24-mcp-rg"  # Update this if your resource group name is different
 $appName = "bitrix24-mcp-server"
-$newWebhookUrl = "https://sviluppofranchising.bitrix24.it/rest/906/huvok17bty3v0kj8/"
+$newWebhookUrl = $env:BITRIX24_WEBHOOK_URL
+if ([string]::IsNullOrWhiteSpace($newWebhookUrl)) {
+    throw 'Set BITRIX24_WEBHOOK_URL before updating App Service settings.'
+}
 
 Write-Host "📋 Configuration:" -ForegroundColor Yellow
 Write-Host "   Resource Group: $resourceGroup"
 Write-Host "   App Name: $appName"
-Write-Host "   New Webhook URL: $newWebhookUrl"
 Write-Host ""
 
 # Check if Azure CLI is installed
@@ -38,28 +40,16 @@ Write-Host "🚀 Updating environment variables..." -ForegroundColor Cyan
 
 # Update the environment variables
 try {
-    $result = az webapp config appsettings set `
+    az webapp config appsettings set `
         --resource-group $resourceGroup `
         --name $appName `
         --settings `
             "BITRIX24_WEBHOOK_URL=$newWebhookUrl" `
             "NODE_ENV=production" `
             "LOG_LEVEL=info" `
-        --output json | ConvertFrom-Json
-    
-    Write-Host "✅ Environment variables updated successfully!" -ForegroundColor Green
-    
-    # Show the updated settings
-    Write-Host ""
-    Write-Host "📋 Updated settings:" -ForegroundColor Yellow
-    foreach ($setting in $result) {
-        if ($setting.name -eq "BITRIX24_WEBHOOK_URL") {
-            Write-Host "   $($setting.name): $($setting.value)" -ForegroundColor White
-        } elseif ($setting.name -in @("NODE_ENV", "LOG_LEVEL")) {
-            Write-Host "   $($setting.name): $($setting.value)" -ForegroundColor White
-        }
-    }
-    
+        --output none
+    if ($LASTEXITCODE -ne 0) { throw 'Azure CLI could not update App Service settings.' }
+    Write-Host "App Service settings updated." -ForegroundColor Green
 } catch {
     Write-Host "❌ Failed to update environment variables: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host ""
@@ -67,7 +57,6 @@ try {
     Write-Host "1. Go to Azure Portal: https://portal.azure.com"
     Write-Host "2. Navigate to your App Service: $appName"
     Write-Host "3. Go to Settings → Configuration"
-    Write-Host "4. Update BITRIX24_WEBHOOK_URL to: $newWebhookUrl"
     Write-Host "5. Click Save and restart the app"
     exit 1
 }
