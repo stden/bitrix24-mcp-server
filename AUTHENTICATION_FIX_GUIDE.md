@@ -3,11 +3,6 @@
 ## Problem Diagnosis
 Your Bitrix24 MCP server is deployed on Azure but is returning HTTP 401 Unauthorized errors because the environment variables (specifically `BITRIX24_WEBHOOK_URL`) are not configured in the Azure App Service.
 
-## Current Configuration
-- **Local .env file**: Contains `BITRIX24_WEBHOOK_URL=https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/`
-- **Azure deployment**: Missing environment variables
-- **MCP proxy**: Correctly pointing to `bitrix24-mcp-server.azurewebsites.net`
-
 ## Solution 1: Configure Azure App Service Environment Variables (Recommended)
 
 ### Step 1: Via Azure Portal
@@ -19,7 +14,7 @@ Your Bitrix24 MCP server is deployed on Azure but is returning HTTP 401 Unauthor
 
 | Name | Value |
 |------|-------|
-| `BITRIX24_WEBHOOK_URL` | `https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/` |
+| `BITRIX24_WEBHOOK_URL` | `https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/` |
 | `NODE_ENV` | `production` |
 | `LOG_LEVEL` | `info` |
 
@@ -29,46 +24,15 @@ Your Bitrix24 MCP server is deployed on Azure but is returning HTTP 401 Unauthor
 ### Step 2: Via Azure CLI (Alternative)
 ```bash
 # Set the environment variables
-az webapp config appsettings set --resource-group <your-resource-group> --name bitrix24-mcp-server --settings BITRIX24_WEBHOOK_URL="https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/" NODE_ENV="production" LOG_LEVEL="info"
+az webapp config appsettings set --resource-group <your-resource-group> --name bitrix24-mcp-server --settings BITRIX24_WEBHOOK_URL="https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/" NODE_ENV="production" LOG_LEVEL="info"
 
 # Restart the app
 az webapp restart --resource-group <your-resource-group> --name bitrix24-mcp-server
 ```
 
-## Solution 2: Update GitHub Actions for Automatic Deployment
+## GitHub deployment
 
-Update your GitHub Actions workflow to include environment variables:
-
-```yaml
-# Add this to your .github/workflows/azure-deploy.yml
-- name: Set App Settings
-  uses: azure/appservice-settings@v1
-  with:
-    app-name: 'bitrix24-mcp-server'
-    app-settings-json: |
-      [
-        {
-          "name": "BITRIX24_WEBHOOK_URL",
-          "value": "${{ secrets.BITRIX24_WEBHOOK_URL }}",
-          "slotSetting": false
-        },
-        {
-          "name": "NODE_ENV",
-          "value": "production",
-          "slotSetting": false
-        },
-        {
-          "name": "LOG_LEVEL",
-          "value": "info",
-          "slotSetting": false
-        }
-      ]
-```
-
-Then add the secret to your GitHub repository:
-1. Go to your GitHub repository
-2. Settings → Secrets and variables → Actions
-3. Add repository secret: `BITRIX24_WEBHOOK_URL` with value `https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/`
+The deployment workflow uses the GitHub publish-profile secret and reads runtime settings from the App Service environment. See the [GitHub Actions Azure deployment guide](GITHUB_AZURE_DEPLOYMENT.md).
 
 ## Solution 3: Test the Fix
 
@@ -100,7 +64,7 @@ Ensure your Bitrix24 webhook is still active:
 
 1. Log into your Bitrix24 account: `https://sviluppofranchising.bitrix24.it`
 2. Go to **Applications** → **Webhooks**
-3. Check if the webhook with code `wwugdez6m774803q` is active
+3. Check that the configured webhook is active
 4. Verify it has the necessary permissions:
    - CRM (crm)
    - Leads (crm.lead)
@@ -126,7 +90,7 @@ Then update your Claude config temporarily:
       "command": "node",
       "args": ["C:/Dev/bitrix24/build/index.js"],
       "env": {
-        "BITRIX24_WEBHOOK_URL": "https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/"
+        "BITRIX24_WEBHOOK_URL": "https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/"
       }
     }
   }

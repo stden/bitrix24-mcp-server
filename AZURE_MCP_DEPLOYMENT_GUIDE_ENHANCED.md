@@ -192,7 +192,7 @@ jobs:
 
 | Name | Value | Example |
 |------|-------|---------|
-| `BITRIX24_WEBHOOK_URL` | Your webhook URL | `https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/` |
+| `BITRIX24_WEBHOOK_URL` | Your webhook URL | `https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/` |
 | `NODE_ENV` | `production` | `production` |
 | `LOG_LEVEL` | `info` | `info` |
 

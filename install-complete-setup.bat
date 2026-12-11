@@ -149,16 +149,15 @@ if not exist "%CLAUDE_CONFIG_DIR%" (
 :: Create or update Claude Desktop config
 echo [INFO] Configuring Claude Desktop MCP server...
 
+:: Use forward slashes so Windows paths are valid JSON.
+set "PROJECT_JSON_DIR=%PROJECT_DIR:\=/%"
 :: Create the JSON configuration
 (
 echo {
 echo   "mcpServers": {
 echo     "bitrix24": {
 echo       "command": "node",
-echo       "args": ["%PROJECT_DIR%\\build\\index.js"],
-echo       "env": {
-echo         "BITRIX24_WEBHOOK_URL": "https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/"
-echo       }
+echo       "args": ["--env-file=%PROJECT_JSON_DIR%/.env", "%PROJECT_JSON_DIR%/build/index.js"]
 echo     }
 echo   }
 echo }
@@ -175,10 +174,7 @@ if %errorLevel% equ 0 (
     echo   "mcpServers": {
     echo     "bitrix24": {
     echo       "command": "node",
-    echo       "args": ["%PROJECT_DIR%\\build\\index.js"],
-    echo       "env": {
-    echo         "BITRIX24_WEBHOOK_URL": "YOUR_WEBHOOK_URL_HERE"
-    echo       }
+    echo       "args": ["--env-file=%PROJECT_JSON_DIR%/.env", "%PROJECT_JSON_DIR%/build/index.js"]
     echo     }
     echo   }
     echo }

@@ -115,6 +115,8 @@ npm run build
 npm test
 ```
 
+For GitHub Actions deployment, runtime settings, and verification of the deployed commit, see the [Azure deployment guide](GITHUB_AZURE_DEPLOYMENT.md).
+
 ## ⚙️ Configuration
 
 ### Environment Variables

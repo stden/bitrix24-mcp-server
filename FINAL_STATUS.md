@@ -49,7 +49,7 @@
       "command": "node",
       "args": ["C:/Dev/bitrix24/build/index.js"],
       "env": {
-        "BITRIX24_WEBHOOK_URL": "https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/"
+        "BITRIX24_WEBHOOK_URL": "https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/"
       }
     }
   }
