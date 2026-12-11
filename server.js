@@ -79,7 +79,7 @@ const server = createServer((req, res) => {
   }
 
   if (req.method === 'GET' && req.url === '/health') {
-    const configured = Boolean(process.env.BITRIX24_WEBHOOK_URL);
+    const configured = Boolean(process.env.BITRIX24_WEBHOOK_URL?.trim());
     res.writeHead(configured ? 200 : 503, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       status: configured ? 'healthy' : 'unconfigured',

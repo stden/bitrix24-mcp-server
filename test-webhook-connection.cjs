@@ -4,7 +4,7 @@ const https = require('https');
 const http = require('http');
 
 // Test configuration
-const BITRIX24_WEBHOOK_URL = process.env.BITRIX24_WEBHOOK_URL;
+const BITRIX24_WEBHOOK_URL = process.env.BITRIX24_WEBHOOK_URL?.trim();
 if (!BITRIX24_WEBHOOK_URL) {
   console.error('Set BITRIX24_WEBHOOK_URL before running the live connection test.');
   process.exit(1);
@@ -18,7 +18,7 @@ async function testBitrix24Webhook() {
   console.log('1️⃣ Testing direct Bitrix24 webhook connection...');
   
   return new Promise((resolve) => {
-    const url = new URL(BITRIX24_WEBHOOK_URL + 'app.info');
+    const url = new URL('app.info', BITRIX24_WEBHOOK_URL.replace(/\/+$/, '') + '/');
     
     const options = {
       hostname: url.hostname,

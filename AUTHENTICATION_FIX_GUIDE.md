@@ -119,7 +119,7 @@ az webapp log tail --resource-group <your-resource-group> --name bitrix24-mcp-se
 ## Next Steps
 
 1. **Immediate**: Configure environment variables in Azure (Solution 1)
-2. **Short-term**: Update GitHub Actions for automated deployments (Solution 2)
+2. **Short-term**: Verify the publish-profile configuration in the [deployment guide](GITHUB_AZURE_DEPLOYMENT.md)
 3. **Long-term**: Set up monitoring and alerting for the MCP server
 
 After implementing Solution 1, your MCP server should work correctly and you'll be able to retrieve leads from your Bitrix24 CRM.

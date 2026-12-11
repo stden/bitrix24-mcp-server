@@ -7,20 +7,20 @@ const readline = require('readline');
 console.log('🔧 Bitrix24 Webhook Permission Fix Tool\n');
 
 if (fs.existsSync('.env')) process.loadEnvFile();
-const currentWebhookUrl = process.env.BITRIX24_WEBHOOK_URL;
+const currentWebhookUrl = process.env.BITRIX24_WEBHOOK_URL?.trim();
 if (!currentWebhookUrl) {
   console.error('Set BITRIX24_WEBHOOK_URL in the environment or .env file.');
   process.exit(1);
 }
 
-async function testWebhookUrl(webhookUrl) {
+async function testWebhookUrl(webhookUrl, endpoint = 'app.info') {
   return new Promise((resolve) => {
-    const url = new URL(webhookUrl + 'app.info');
+    const url = new URL(endpoint, webhookUrl.replace(/\/+$/, '') + '/');
     
     const options = {
       hostname: url.hostname,
       port: 443,
-      path: url.pathname,
+      path: url.pathname + url.search,
       method: 'GET',
       headers: {
         'Accept': 'application/json',
@@ -74,7 +74,7 @@ async function testCRMPermissions(webhookUrl) {
   const results = {};
 
   for (const test of tests) {
-    const result = await testWebhookUrl(webhookUrl + test.endpoint);
+    const result = await testWebhookUrl(webhookUrl, test.endpoint);
     results[test.name] = result.success;
     console.log(`   ${result.success ? '✅' : '❌'} ${test.name}: ${result.success ? 'OK' : result.error}`);
   }

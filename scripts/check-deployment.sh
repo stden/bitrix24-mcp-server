@@ -4,13 +4,25 @@ set -euo pipefail
 
 url="${1%/}/health"
 revision="${2:?expected deployment revision}"
+body=$(mktemp)
+trap 'rm -f "$body"' EXIT
 for attempt in {1..30}; do
-    if curl --silent --fail --max-time 5 --header 'Accept: application/json' "$url" |
-        jq -e --arg revision "$revision" '.status == "healthy" and .deploymentRevision == $revision' >/dev/null; then
-        echo "The HTTP server is healthy at revision $revision."
-        exit 0
+    if status=$(curl --silent --max-time 5 --header 'Accept: application/json' \
+        --output "$body" --write-out '%{http_code}' "$url"); then
+        reason="HTTP $status"
+        if [[ $status == 200 ]]; then
+            if jq -e --arg revision "$revision" '.status == "healthy" and .deploymentRevision == $revision' "$body" >/dev/null 2>&1; then
+                echo "The HTTP server is healthy at revision $revision."
+                exit 0
+            fi
+            reason="HTTP 200 without the expected healthy deployment revision"
+        elif [[ $status == 503 ]] && jq -e '.status == "unconfigured"' "$body" >/dev/null 2>&1; then
+            reason="HTTP 503 because the app has no configured webhook"
+        fi
+    else
+        reason="could not reach the health endpoint (curl exit $?)"
     fi
     if (( attempt < 30 )); then sleep 3; fi
 done
-echo "The health endpoint did not return the expected healthy deployment revision." >&2
+echo "Deployment verification failed: $reason." >&2
 exit 1

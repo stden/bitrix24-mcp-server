@@ -26,6 +26,12 @@ test('the Bitrix24 client sends CRM requests and decodes the API responses', asy
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
 
+  // The client singleton reads its URL when its module is first imported.
+  const previousUrl = process.env.BITRIX24_WEBHOOK_URL;
+  t.after(() => {
+    if (previousUrl === undefined) delete process.env.BITRIX24_WEBHOOK_URL;
+    else process.env.BITRIX24_WEBHOOK_URL = previousUrl;
+  });
   process.env.BITRIX24_WEBHOOK_URL = `http://127.0.0.1:${server.address().port}`;
   const { bitrix24Client: client } = await import('../build/bitrix24/client.js');
   assert.equal(await client.validateWebhook(), true);

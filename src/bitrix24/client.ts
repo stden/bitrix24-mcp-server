@@ -110,10 +110,10 @@ export class Bitrix24Client {
   private readonly RATE_LIMIT_DELAY = 500; // 500ms between requests (2 requests/second)
 
   constructor(webhookUrl = process.env.BITRIX24_WEBHOOK_URL) {
-    if (!webhookUrl) {
+    if (!webhookUrl?.trim()) {
       throw new Error('BITRIX24_WEBHOOK_URL is required');
     }
-    this.baseUrl = webhookUrl.replace(/\/$/, ''); // Remove trailing slash
+    this.baseUrl = webhookUrl.trim().replace(/\/$/, ''); // Remove trailing slash
   }
 
   private async enforceRateLimit(): Promise<void> {
