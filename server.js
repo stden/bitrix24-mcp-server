@@ -1,4 +1,5 @@
 import { createServer } from 'http';
+import metadata from './package.json' with { type: 'json' };
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -78,11 +79,13 @@ const server = createServer((req, res) => {
   }
 
   if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    const configured = Boolean(process.env.BITRIX24_WEBHOOK_URL?.trim());
+    res.writeHead(configured ? 200 : 503, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      status: 'healthy',
+      status: configured ? 'healthy' : 'unconfigured',
       timestamp: new Date().toISOString(),
-      version: '1.0.0',
+      version: metadata.version,
+      deploymentRevision: metadata.deploymentRevision,
       uptime: process.uptime()
     }));
     return;

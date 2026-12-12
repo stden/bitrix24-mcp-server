@@ -6,17 +6,21 @@ const readline = require('readline');
 
 console.log('🔧 Bitrix24 Webhook Permission Fix Tool\n');
 
-// Current webhook URL from .env
-const currentWebhookUrl = 'https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/';
+if (fs.existsSync('.env')) process.loadEnvFile();
+const currentWebhookUrl = process.env.BITRIX24_WEBHOOK_URL?.trim();
+if (!currentWebhookUrl) {
+  console.error('Set BITRIX24_WEBHOOK_URL in the environment or .env file.');
+  process.exit(1);
+}
 
-async function testWebhookUrl(webhookUrl) {
+async function testWebhookUrl(webhookUrl, endpoint = 'app.info') {
   return new Promise((resolve) => {
-    const url = new URL(webhookUrl + 'app.info');
+    const url = new URL(endpoint, webhookUrl.replace(/\/+$/, '') + '/');
     
     const options = {
       hostname: url.hostname,
       port: 443,
-      path: url.pathname,
+      path: url.pathname + url.search,
       method: 'GET',
       headers: {
         'Accept': 'application/json',
@@ -70,7 +74,7 @@ async function testCRMPermissions(webhookUrl) {
   const results = {};
 
   for (const test of tests) {
-    const result = await testWebhookUrl(webhookUrl + test.endpoint);
+    const result = await testWebhookUrl(webhookUrl, test.endpoint);
     results[test.name] = result.success;
     console.log(`   ${result.success ? '✅' : '❌'} ${test.name}: ${result.success ? 'OK' : result.error}`);
   }
@@ -87,20 +91,9 @@ LOG_LEVEL=info`;
   console.log('✅ Updated local .env file');
 }
 
-async function updateAzureConfig(newWebhookUrl) {
-  console.log('\n🔧 To update Azure App Service environment variables:');
-  console.log('1. Go to Azure Portal: https://portal.azure.com');
-  console.log('2. Navigate to your App Service: bitrix24-mcp-server');
-  console.log('3. Go to Settings → Configuration');
-  console.log('4. Update the BITRIX24_WEBHOOK_URL setting to:');
-  console.log(`   ${newWebhookUrl}`);
-  console.log('5. Click Save and restart the app service');
-  
-  console.log('\n💡 Or use Azure CLI:');
-  console.log(`az webapp config appsettings set \\`);
-  console.log(`  --resource-group <your-resource-group> \\`);
-  console.log(`  --name bitrix24-mcp-server \\`);
-  console.log(`  --settings BITRIX24_WEBHOOK_URL="${newWebhookUrl}"`);
+function showAzureConfigInstructions() {
+  console.log('In the Azure Portal, open the App Service and go to Settings → Environment variables.');
+  console.log('Set BITRIX24_WEBHOOK_URL to your webhook and apply the change.');
 }
 
 async function main() {
@@ -116,7 +109,7 @@ async function main() {
     
     console.log('\n🎉 Your webhook is working! The issue might be with Azure configuration.');
     console.log('💡 Try updating Azure environment variables with the current webhook URL.');
-    await updateAzureConfig(currentWebhookUrl);
+    showAzureConfigInstructions();
     return;
   }
 
@@ -164,7 +157,7 @@ async function main() {
             await updateLocalEnv(newUrl.trim());
             
             // Show Azure update instructions
-            await updateAzureConfig(newUrl.trim());
+            showAzureConfigInstructions();
             
             console.log('\n✅ Next steps:');
             console.log('1. Update Azure environment variables (see instructions above)');

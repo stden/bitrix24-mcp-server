@@ -58,45 +58,19 @@ az webapp create --resource-group bitrix24-rg --plan bitrix24-plan --name bitrix
    - **Name**: `AZURE_WEBAPP_PUBLISH_PROFILE`
    - **Value**: Paste the entire contents of the publish profile file
 
-## Step 4: Configure Environment Variables in Azure
+## Step 4: Configure runtime and access in Azure
 
-1. In Azure Portal, go to your App Service
-2. Click "Configuration" → "Application settings"
-3. Add your Bitrix24 credentials:
-   - `BITRIX24_WEBHOOK_URL`: Your Bitrix24 webhook URL
-   - `BITRIX24_ACCESS_TOKEN`: Your Bitrix24 access token
-   - `NODE_ENV`: `production`
+In the App Service, open **Settings → Environment variables → App settings**. Set `BITRIX24_WEBHOOK_URL` to the webhook for this service and `NODE_ENV` to `production`, then apply the changes. The webhook grants the server its Bitrix24 permissions. Its value belongs in Azure. The GitHub workflow uses the publish profile to deploy files and leaves App Settings under the app owner's control. [Azure App Service settings](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
 
-4. Click "Save"
+Before enabling CRM access, configure App Service Authentication to require authentication for incoming requests, or restrict network access to authorized clients. The HTTP handler at `POST /mcp` relies on this upstream protection. The deployment runner needs access to `GET /health`. The workflow sends no authentication headers. When using App Service Authentication, exclude the exact `/health` path from its authorization policy so the runner can verify deployment. For network-restricted apps, use a runner with access to the site. [App Service authentication](https://learn.microsoft.com/en-us/azure/app-service/overview-authentication-authorization)
 
 ## Step 5: Deploy
 
-The GitHub Actions workflow is already configured in `.github/workflows/azure-deploy.yml`. 
+Pull requests build the TypeScript application, run its tests against a local fixture, and start the assembled package for an HTTP check. A push to `main` also deploys that package. To deploy manually, open **Actions → Deploy to Azure App Service → Run workflow** and select `main`.
 
-### Automatic Deployment
-- Push to the `main` branch will automatically trigger deployment
-- The workflow will:
-  1. Build your TypeScript code
-  2. Run tests
-  3. Create a deployment package
-  4. Deploy to Azure
-  5. Test the deployment
+## Step 6: Verify deployment
 
-### Manual Deployment
-You can also trigger deployment manually:
-1. Go to your GitHub repository
-2. Click "Actions" tab
-3. Select "Deploy to Azure App Service"
-4. Click "Run workflow"
-
-## Step 6: Verify Deployment
-
-After deployment, your app will be available at:
-`https://bitrix24-mcp-server.azurewebsites.net`
-
-Test endpoints:
-- **Health Check**: `https://bitrix24-mcp-server.azurewebsites.net/health`
-- **Main Page**: `https://bitrix24-mcp-server.azurewebsites.net/`
+After deployment, the workflow requests `GET /health` at the URL returned by App Service. It requires a healthy JSON response with `deploymentRevision` equal to the deployed Git commit, retrying during startup. The server returns HTTP 503 when its webhook setting is missing. This check reaches the HTTP server and performs no CRM operations.
 
 ## Troubleshooting
 
@@ -131,21 +105,10 @@ If you need to change the Azure app name:
 2. Create a new Azure App Service with the new name
 3. Update the publish profile secret in GitHub
 
-## Workflow Details
-
-The GitHub Actions workflow:
-- **Triggers**: Push to main branch, manual trigger
-- **Node Version**: 26.x
-- **Build Steps**: Install dependencies, build TypeScript, run tests
-- **Deployment**: Creates clean package, deploys to Azure
-- **Testing**: Verifies deployment with health check
-
 ## Security Notes
 
-- Never commit secrets to your repository
-- Use GitHub Secrets for sensitive information
-- Regularly rotate your Bitrix24 access tokens
-- Monitor Azure costs and usage
+- Keep the publish profile in the GitHub Actions secret and rotate it according to your App Service policy.
+- Keep the Bitrix24 webhook in App Service settings and rotate it in Bitrix24 when needed.
 
 ## Next Steps
 

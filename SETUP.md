@@ -23,7 +23,7 @@ node build/index.js
       "command": "node",
       "args": ["C:/Dev/bitrix24/build/index.js"],
       "env": {
-        "BITRIX24_WEBHOOK_URL": "https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/"
+        "BITRIX24_WEBHOOK_URL": "https://your-portal.example/rest/USER_ID/WEBHOOK_TOKEN/"
       }
     }
   }
@@ -121,7 +121,6 @@ npm test
 
 - Your webhook URL contains sensitive authentication information
 - Never commit the `.env` file to version control
-- The webhook URL is configured for user ID 27 on sviluppofranchising.bitrix24.it
 - Rate limiting is built-in (2 requests/second) to respect Bitrix24 API limits
 
 ## 📁 Project Structure

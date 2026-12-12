@@ -1,7 +1,6 @@
 import { bitrix24Client } from './build/bitrix24/client.js';
 
 console.log('🔍 Testing Bitrix24 webhook connection...');
-console.log('Webhook URL:', process.env.BITRIX24_WEBHOOK_URL || 'https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/');
 
 async function testWebhook() {
   try {
@@ -25,8 +24,7 @@ async function testWebhook() {
     
   } catch (error) {
     console.error('❌ Error details:');
-    console.error('Message:', error.message);
-    console.error('Full error:', error);
+    console.error('Message:', error.message.replaceAll(process.env.BITRIX24_WEBHOOK_URL, '[webhook]'));
     
     // Check if it's a specific HTTP error
     if (error.message.includes('400')) {

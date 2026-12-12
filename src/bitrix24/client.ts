@@ -1,10 +1,6 @@
 import fetch from 'node-fetch';
 import { z } from 'zod';
 
-// Environment configuration
-const BITRIX24_WEBHOOK_URL = process.env.BITRIX24_WEBHOOK_URL || 
-  'https://sviluppofranchising.bitrix24.it/rest/27/wwugdez6m774803q/';
-
 // Validation schemas
 const BitrixResponseSchema = z.object({
   result: z.any(),
@@ -113,8 +109,11 @@ export class Bitrix24Client {
   private lastRequestTime = 0;
   private readonly RATE_LIMIT_DELAY = 500; // 500ms between requests (2 requests/second)
 
-  constructor(webhookUrl: string = BITRIX24_WEBHOOK_URL) {
-    this.baseUrl = webhookUrl.replace(/\/$/, ''); // Remove trailing slash
+  constructor(webhookUrl = process.env.BITRIX24_WEBHOOK_URL) {
+    if (!webhookUrl?.trim()) {
+      throw new Error('BITRIX24_WEBHOOK_URL is required');
+    }
+    this.baseUrl = webhookUrl.trim().replace(/\/$/, ''); // Remove trailing slash
   }
 
   private async enforceRateLimit(): Promise<void> {
