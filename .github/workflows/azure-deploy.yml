@@ -13,6 +13,8 @@ permissions:
 env:
   AZURE_WEBAPP_NAME: bitrix24-mcp-server
   NODE_VERSION: '26.x'
+  # Forks have no publish profile. Without it the package is built and tested, and the deployment is skipped.
+  AZURE_CONFIGURED: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
 
 jobs:
   build-and-deploy:
@@ -48,9 +50,13 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           bash scripts/check-deployment.sh http://127.0.0.1:3126 "$GITHUB_SHA"
 
+      - name: Report that the deployment is not configured
+        if: github.ref == 'refs/heads/main' && env.AZURE_CONFIGURED != 'true'
+        run: echo "::warning title=Not deployed::The AZURE_WEBAPP_PUBLISH_PROFILE secret is not set, so this revision was tested but not deployed. See GITHUB_AZURE_DEPLOYMENT.md."
+
       - name: Deploy to Azure Web App
         id: deploy
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.AZURE_CONFIGURED == 'true'
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
@@ -58,7 +64,7 @@ jobs:
           package: ./deployment
 
       - name: Verify the deployed revision
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.AZURE_CONFIGURED == 'true'
         env:
           WEBAPP_URL: ${{ steps.deploy.outputs.webapp-url }}
         run: bash scripts/check-deployment.sh "${WEBAPP_URL:?missing App Service URL}" "$GITHUB_SHA"

@@ -80,11 +80,14 @@ After deployment, the workflow requests `GET /health` at the URL returned by App
    - Check that all dependencies are in `package.json`
    - Ensure TypeScript compiles without errors locally
 
-2. **Deployment Fails**
+2. **Deployment is skipped**
+   - The run shows the warning "Not deployed" when the `AZURE_WEBAPP_PUBLISH_PROFILE` secret is missing. Add it as described in Step 3 and run the workflow again
+
+3. **Deployment Fails**
    - Verify the publish profile secret is correct
    - Check that the app name matches in the workflow file
 
-3. **App Doesn't Start**
+4. **App Doesn't Start**
    - Check Azure logs: App Service → Monitoring → Log stream
    - Verify environment variables are set correctly
 
